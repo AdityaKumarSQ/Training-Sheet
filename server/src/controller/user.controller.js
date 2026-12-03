@@ -17,18 +17,18 @@ export const signUp= async (req,res)=>{
         const userExist = await User.findOne({email});
         if(userExist){
             return  res.status(409).json({
-                success:"false",
+                success:false,
                 status : "user already exits"
             })
         } 
-         const salt_round=10;
-        const hashPassword = await bcrypt.hash(password,salt_round);
+  
+        const hashPassword = await bcrypt.hash(password,10);
 
-        const newUser = await User.create({
-            fullname,email,password:hashPassword
+         await User.create({
+            fullname,
+            email,
+            password:hashPassword
         })
-
-       
 
         res.status(201).json({
             status : "new user created"
@@ -40,8 +40,6 @@ export const signUp= async (req,res)=>{
        return  res.status(500).json ({
         status : "internal server error"
        })
-    }finally{
-
     }
 } 
 
@@ -73,18 +71,20 @@ export const login = async (req , res )=>{
                 })
            }
         
-           const token = jwt.sign({id:User._id},process.env.JSON_SECRET_KEY,{
-            expiresIn:"2h",
-           });
+       const token = jwt.sign(
+    { id: userExits._id },
+    process.env.JSON_SECRET_KEY,
+    { expiresIn: "2h" }
+);
    res.json({
       success: true,
       message: "Login successful",
       token,
       user: {
-        id: User._id,
-        fullName: User.fullName,
-        email: User.email,
-      },
+    id: userExits._id,
+    fullname: userExits.fullname,
+    email: userExits.email
+}
     });
         
     } catch (error) {
@@ -93,7 +93,20 @@ export const login = async (req , res )=>{
         status : "internal server error"
        })
     }
-    finally{
-
-    }
+    
 }
+
+
+export const logout = async (req, res) => {
+    try {
+        res.status(200).json({
+            success: true,
+            message: "Logout successful"
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Logout failed"
+        });
+    }
+};
