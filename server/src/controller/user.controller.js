@@ -104,6 +104,7 @@ export const logout = async (req, res) => {
             message: "Logout successful"
         });
     } catch (error) {
+        console.error("logout failed",error)
         res.status(500).json({
             success: false,
             message: "Logout failed"
